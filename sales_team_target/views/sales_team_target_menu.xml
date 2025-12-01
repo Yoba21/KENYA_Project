@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Menu Items -->
+    <menuitem id="menu_sales_target_main"
+              name="Sales Target"
+              parent="sale.sale_menu_root"
+              sequence="46"/>
+
+    <menuitem id="menu_sales_target"
+              name="Sales Targets"
+              parent="menu_sales_target_main"
+              action="action_sales_team_targets"
+              sequence="10"/>
+
+    <menuitem id="menu_sales_person_target_line"
+              name="Sales Target Analytics"
+              parent="menu_sales_target_main"
+              action="action_sales_person_target_line"
+              sequence="11"/>
+
+    <menuitem id="menu_sales_target_dashboard"
+              name="Sales Target Dashboard"
+              parent="menu_sales_target_main"
+              action="action_sales_target_dashboard"
+              sequence="12"/>
+
+</odoo>

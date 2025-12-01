@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Client action (OWL) -->
+        <record id="action_sales_daily_dashboard" model="ir.actions.client">
+            <field name="name">Daily Sales Dashboard</field>
+            <field name="tag">sales_dashboard_action</field>
+        </record>
+
+
+        <menuitem id="menu_sales_dashboard_root" name="Dashboards" parent="sale.sale_menu_root" sequence="95"/>
+        <menuitem id="menu_daily_sales_dashboard" name="Daily Sales" parent="menu_sales_dashboard_root"
+                  action="action_daily_sales_dashboard_url"/>
+    </data>
+</odoo>

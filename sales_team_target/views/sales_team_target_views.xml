@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Action -->
+    <record id="action_sales_team_targets" model="ir.actions.act_window">
+        <field name="name">Sales Targets</field>
+        <field name="res_model">sales.person.target</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_approved': 1}</field>
+        <field name="help">Set and track sales targets for sales team members. Use Daily or Monthly period types.
+        </field>
+    </record>
+
+    <!-- Action for the target line graph view -->
+    <record id="action_sales_person_target_line" model="ir.actions.act_window">
+        <field name="name">Sales Person Target Line</field>
+        <field name="res_model">sales.person.target.line</field>
+        <field name="view_mode">graph</field>
+        <field name="context">{'search_default_approved': 1}</field>
+        <field name="help">Analytics</field>
+    </record>
+
+    <!-- Action for the actual vs target custom dashboard -->
+    <record id="action_sales_target_dashboard" model="ir.actions.client">
+        <field name="name">Sales Target Dashboard</field>
+        <field name="tag">sales_target_dashboard</field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_sales_team_target_list" model="ir.ui.view">
+        <field name="name">sales.person.target.list</field>
+        <field name="model">sales.person.target</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sales_person_id"/>
+                <field name="period_type"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="target_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="total_target_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="total_achieved_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                <field name="state" widget="status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sales_team_target_form" model="ir.ui.view">
+        <field name="name">sales.person.target.form</field>
+        <field name="model">sales.person.target</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="btn-primary" invisible="state != 'draft'"
+                            help="Generates the daily target lines and approves the plan."/>
+                    <button name="action_set_draft" string="Reset to Draft" type="object"
+                            class="btn-secondary" invisible="state != 'approved'"/>
+
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,approved"
+                           clickable="0"/>
+                </header>
+
+                <sheet>
+                    <group>
+                        <group string="Target Details">
+                            <field name="sales_person_id" required="1" readonly="state in 'approved'"/>
+                            <field name="period_type" required="1" readonly="state in 'approved'"/>
+                            <field name="start_date" required="1" readonly="state in 'approved'"/>
+                            <field name="end_date" required="1" readonly="state in 'approved'"/>
+                        </group>
+                        <group string="Target Values">
+                            <field name="target_amount" readonly="state in 'approved'"/>
+                            <field name="currency_id" readonly="state in 'approved'"/>
+                        </group>
+
+                        <group>
+                            <group string="Total Target">
+                                <field name="total_target_amount" readonly="1" widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"/>
+                                <field name="total_achieved_amount" readonly="1" widget="monetary"
+                                       options="{'currency_field': 'currency_id'}"/>
+                            </group>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Daily Breakdown" name="daily_breakdown">
+                            <field name="line_ids" readonly="state in 'approved'">
+                                <list editable="bottom">
+                                    <field name="date" readonly="1"/>
+                                    <field name="target_amount" readonly="1"/>
+                                    <field name="achieved_amount" readonly="1"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_sales_team_target_search" model="ir.ui.view">
+        <field name="name">sales.person.target.search</field>
+        <field name="model">sales.person.target</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sales_person_id"/>
+                <field name="period_type"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state"/>
+
+                <!-- Quick Filters -->
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+
+                <!-- Date Filters -->
+                <filter string="Today's Daily Target" name="today_daily"
+                        domain="[('period_type', '=', 'daily'), ('start_date', '&lt;=', context_today()), ('end_date', '&gt;=', context_today())]"/>
+                <filter string="Current Month" name="current_month"
+                        domain="[('start_date', '&lt;=', context_today()), ('end_date', '&gt;=', context_today())]"/>
+                <filter string="Future Targets" name="future"
+                        domain="[('start_date', '&gt;', context_today())]"/>
+
+                <!-- Group By -->
+                <group expand="0" string="Group By">
+                    <filter string="Salesperson" name="group_salesperson" context="{'group_by': 'sales_person_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- Search View for the sales.person.target.line -->
+    <record id="view_sales_target_line_search" model="ir.ui.view">
+        <field name="name">sales.person.target.line.search</field>
+        <field name="model">sales.person.target.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sales_person_id"/>
+                <field name="date"/>
+
+                <filter string="My Targets" name="my_targets" domain="[('sales_person_id.user_id', '=', uid)]"/>
+
+                <group expand="1" string="Group By">
+                    <filter string="Salesperson" name="group_salesperson" context="{'group_by':'sales_person_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Sales Person Target Line Graph For Comparison BN Target and Achieved -->
+    <record id="view_sales_person_line_target" model="ir.ui.view">
+        <field name="name">sales.person.target.line.graph</field>
+        <field name="model">sales.person.target.line</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="False">
+                <field name="date" type="row" interval="day"/>
+
+                <field name="target_amount" type="measure"/>
+                <field name="achieved_amount" type="measure"/>
+
+            </graph>
+        </field>
+    </record>
+
+</odoo>

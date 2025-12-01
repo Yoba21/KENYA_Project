@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates id="template" xml:space="preserve">
+<!-- Container QWeb template where OWL app will mount -->
+    <t t-name="DailySales.DashboardContainer">
+        <div class="o_daily_sales_dashboard o_dashboard container-fluid py-3">
+            <div id="dsd_app_root">
+
+            </div>
+        </div>
+    </t>
+
+    <!-- Optional: OWL uses its own templates inside JS; keep QWeb light -->
+</templates>
